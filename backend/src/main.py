@@ -15,6 +15,7 @@ from fastapi.openapi.utils import get_openapi
 from fastapi.middleware.cors import CORSMiddleware
 
 from aiogram import Bot
+from bot.src.config import configure_from_backend
 from bot.src.main_bot.app import build_dispatcher
 
 from .config import settings
@@ -62,6 +63,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     if not token:
         raise RuntimeError("TELEGRAM_BOT_TOKEN is not set")
 
+    configure_from_backend(superadmins=settings.telegram.superadmins)
     bot = Bot(token=token)
     dp = build_dispatcher()
 
@@ -183,7 +185,7 @@ def create_application() -> FastAPI:
         allow_origins=[
             settings.telegram.webhook_domain,
             "http://localhost:3000",
-            "https://1b162366c23f.ngrok-free.app",
+            "https://235c75e35a4b.ngrok-free.app",
         ],
         allow_credentials=True,
         allow_methods=["*"],

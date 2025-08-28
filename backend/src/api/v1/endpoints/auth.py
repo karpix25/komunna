@@ -219,4 +219,5 @@ def _to_group_brief(g) -> Optional[GroupBrief]:
         type=str(g.type.value) if hasattr(g, "type") and g.type else "group",
         is_active=g.is_active,
         photo=getattr(g, "photo", None),
+        url=getattr(g, "url", None),
     )

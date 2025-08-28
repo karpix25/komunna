@@ -140,6 +140,14 @@ class Community(BaseModelWithSoftDelete):
         """Проверяет, есть ли у сообщества дополнительная группа."""
         return self.additional_group_id is not None
 
+    @property
+    def main_group_url(self) -> Optional[str]:
+        return self.main_group.url if self.main_group else None
+
+    @property
+    def additional_group_url(self) -> Optional[str]:
+        return self.additional_group.url if self.additional_group else None
+
     def get_setting(self, key: str, default=None):
         """
         Получает значение настройки по ключу.

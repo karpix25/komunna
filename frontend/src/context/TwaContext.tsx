@@ -1,6 +1,3 @@
-// context/TwaContext.tsx
-"use client";
-
 import { createContext, useContext, useEffect, useState } from "react";
 import WebApp from "@twa-dev/sdk";
 import { setupWebView, waitForInitData } from "@/lib/twa";

@@ -70,9 +70,29 @@ class TelegramGroup(BaseModelWithSoftDelete):
         comment="Активна ли группа в данный момент"
     )
 
+    username: Mapped[Optional[str]] = mapped_column(
+        String(255),
+        unique=True,
+        nullable=True,
+        comment="Публичный username группы/канала (без @); если есть — ссылка t.me/<username>"
+    )
+
+    # НОВОЕ: активная инвайт-ссылка (если нет username или хотим приватную ссылку)
+    invite_link: Mapped[Optional[str]] = mapped_column(
+        Text,
+        nullable=True,
+        comment="Текущая приглашение-ссылка (createChatInviteLink); может быть временной"
+    )
+
     def __repr__(self) -> str:
         """Строковое представление группы."""
         return f"<TelegramGroup(id={self.id}, telegram_id={self.telegram_id}, name='{self.name}', type='{self.type.value}')>"
+
+    @property
+    def url(self) -> Optional[str]:
+        if self.username:
+            return f"https://t.me/{self.username}"
+        return self.invite_link
 
     @property
     def is_channel(self) -> bool:
@@ -124,3 +144,4 @@ Index("ix_telegram_groups_telegram_id", TelegramGroup.telegram_id)
 Index("ix_telegram_groups_type", TelegramGroup.type)
 Index("ix_telegram_groups_is_active", TelegramGroup.is_active)
 Index("ix_telegram_groups_name", TelegramGroup.name)
+Index("ix_telegram_groups_username", TelegramGroup.username)

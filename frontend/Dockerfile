@@ -1,31 +1,21 @@
-# deps
-FROM node:20-alpine AS deps
-WORKDIR /app
-COPY package.json package-lock.json* .npmrc* ./
-RUN --mount=type=cache,target=/root/.npm npm ci
-
-# build
 FROM node:20-alpine AS builder
 WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
+ENV CI=true
+
+# 1) deps
+COPY package.json package-lock.json* ./
+RUN npm ci --no-audit --no-fund
+
+# 2) код + env (важно: .env.production попадёт в образ)
 COPY . .
-ENV NEXT_TELEMETRY_DISABLED=1
-# если папки public нет в репозитории — создадим пустую,
-# чтобы COPY в runner не падал
-RUN mkdir -p public
+
+# 3) билд
 RUN npm run build
 
-# runner
-FROM node:20-alpine AS runner
-# для healthcheck в compose
-RUN apk add --no-cache curl
-WORKDIR /app
-ENV NODE_ENV=production \
-    NEXT_TELEMETRY_DISABLED=1
-# standalone сервер + статика
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/.next/static ./.next/static
-USER node
+# ---- runtime ----
+FROM nginx:alpine AS runner
+# Nginx слушает 3000 и проксит /api на сервис backend в docker-compose
+COPY nginx.conf /etc/nginx/nginx.conf
+COPY --from=builder /app/dist /usr/share/nginx/html
 EXPOSE 3000
-CMD ["node", "server.js"]
+CMD ["nginx", "-g", "daemon off;"]

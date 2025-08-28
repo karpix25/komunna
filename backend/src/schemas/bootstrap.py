@@ -20,6 +20,7 @@ class GroupBrief(BaseModel):
     type: str
     is_active: bool = True
     photo: Optional[str] = None
+    url: Optional[str] = None  # НОВОЕ: t.me/<username> или invite_link
 
 class CommunityBrief(BaseModel):
     id: int

@@ -49,7 +49,14 @@ class CommunityAdmin(BaseModelWithSoftDelete):
 
     # Роль в сообществе
     role: Mapped[CommunityRole] = mapped_column(
-        Enum(CommunityRole),
+        Enum(
+            CommunityRole,
+            name="communityrole",  # привязываемся к существующему типу БД
+            values_callable=lambda e: [m.name for m in e],  # в БД храним .name -> 'OWNER', 'ADMIN', ...
+            native_enum=True,
+            create_type=False,  # не пытаться CREATE TYPE, он уже есть
+            validate_strings=True,
+        ),
         nullable=False,
         comment="Роль пользователя в сообществе"
     )

@@ -4,7 +4,7 @@
 Добавлено поле TELEGRAM_MAIN_BOT_TOKEN.
 """
 
-from typing import Literal, Optional
+from typing import Literal, Optional, List
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -36,12 +36,36 @@ class TelegramSettings(BaseSettings):
     Настройки для работы с Telegram API.
     Теперь включает TELEGRAM_MAIN_BOT_TOKEN, который использует фабрика сервисов.
     """
+    superadmins: List[int] = Field(default_factory=list, alias="SUPERADMINS")
     main_bot_token: str = Field(description="Токен главного бота", alias="TELEGRAM_BOT_TOKEN")
     webhook_domain: str = Field(description="Домен для webhook URL", alias="TELEGRAM_WEBHOOK_DOMAIN")
 
     @property
     def webhook_base_url(self) -> str:
         return f"{self.webhook_domain}/webhook"
+
+    @field_validator("superadmins", mode="before")
+    @classmethod
+    def _parse_superadmins(cls, v):
+        # Поддерживаем и JSON "[1,2]" и CSV "1,2"
+        import os, json
+        if v is None or v == "":
+            v = os.getenv("SUPERADMINS", "")
+        if isinstance(v, list):
+            return [int(x) for x in v]
+        if isinstance(v, (tuple, set)):
+            return [int(x) for x in list(v)]
+        if isinstance(v, str):
+            s = v.strip()
+            if not s:
+                return []
+            if s.startswith("["):
+                try:
+                    return [int(x) for x in json.loads(s)]
+                except Exception:
+                    pass
+            return [int(x) for x in s.replace(" ", "").split(",") if x]
+        return []
 
     model_config = SettingsConfigDict(env_prefix="", populate_by_name=True)
 
